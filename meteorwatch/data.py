@@ -12,6 +12,8 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from meteorwatch.detectors.features import speed_km_s
+
 REQUIRED_COLUMNS = ("date", "energy", "review_status")
 STATUS_MISSING_LABEL = "Status unavailable"
 
@@ -137,9 +139,8 @@ def load_report(file_bytes: bytes) -> pd.DataFrame:
         df["map_longitude"] = np.nan
 
     if {"vx", "vy", "vz"}.issubset(df.columns):
-        component_valid = df[["vx", "vy", "vz"]].notna().all(axis=1)
-        calculated_speed = np.sqrt(df["vx"].pow(2) + df["vy"].pow(2) + df["vz"].pow(2))
-        df["component_speed"] = calculated_speed.where(component_valid)
+        # One shared definition of speed (see meteorwatch/detectors/features.py).
+        df["component_speed"] = speed_km_s(df["vx"], df["vy"], df["vz"])
 
     valid_coords = df["map_latitude"].between(-90, 90) & df["map_longitude"].between(-180, 180)
     df.loc[~valid_coords, ["map_latitude", "map_longitude"]] = np.nan

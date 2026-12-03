@@ -6,9 +6,6 @@ drift is caught before explanations or coverage views build on top of it.
 The expected numbers come from the project's verified baseline: 1,074 records,
 360 ML-assessed, 44 IQR baseline flags, 18 Isolation Forest flags.
 
-TODO after the first green run: pin the recorded IQR reference values here
-(q1, q3, lower, upper) as exact expectations, and keep them in sync with
-``data/detectors/v1/reference.json`` once PR3 creates it.
 """
 from __future__ import annotations
 
@@ -56,6 +53,10 @@ class GoldenFactsTests(unittest.TestCase):
         report = self.report
         fences = fences_from_report(report)
         self.assertEqual(fences.reference_size, 1074)
+        self.assertAlmostEqual(fences.q1, 0.505149978319906, places=12)
+        self.assertAlmostEqual(fences.q3, 1.14921911265538, places=12)
+        self.assertAlmostEqual(fences.lower, -0.46095372318330474, places=12)
+        self.assertAlmostEqual(fences.upper, 2.1153228141585907, places=12)
 
         recomputed = apply_iqr(report["energy"], fences)["iqr_flag"]
         saved = report["baseline_flag"]
